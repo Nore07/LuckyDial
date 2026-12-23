@@ -1,6 +1,6 @@
 # Lucky Dial · 幸运调节器
 
-**English** · [简体中文](README.zh-CN.md) · [Download for Windows x64](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) · [Releases](https://github.com/Nore07/LuckyDial/releases)
+**English** · [简体中文](README.zh-CN.md) · [Download with BepInEx · Windows x64](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-Full-win-x64.zip) · [Releases](https://github.com/Nore07/LuckyDial/releases)
 
 A bilingual BepInEx mod for **Gamble With Your Friends**. Adjust the assist chance for nine machines from one in-game panel. Host a game, open the panel with **F8**, and press **F5** to switch between English and Simplified Chinese.
 
@@ -8,12 +8,16 @@ Use in single player or private rooms where everyone agrees. The default scope i
 
 ## Install or update
 
-1. Close the game. In Steam, browse the game's local files. You should see `Gamble With Your Friends.exe`.
-2. If `BepInEx/core/BepInEx.dll` is missing, extract [BepInEx 5.4.23.6 for Windows x64](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip) into this folder first.
-3. Extract [LuckyDial-win-x64.zip](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) into the same folder. Merge the BepInEx folders. Check that `BepInEx/plugins/LuckyDial/LuckyDial.dll` exists. When upgrading, replace only the plugin DLL and keep your configuration.
-4. Start the game and press **F8**. Assists only work when you host.
+| Choose one ZIP | When to use it |
+| --- | --- |
+| **[Full package · Windows x64](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-Full-win-x64.zip)** | First install. Includes [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) and Lucky Dial. |
+| [Plugin only](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) | BepInEx 5 is already installed or you are updating Lucky Dial. |
 
-The release ZIP includes the compiled plugin and a bilingual guide. GitHub's source archives are for developers.
+1. Exit the game. In Steam, browse the game's local files.
+2. Extract the **contents** of the full ZIP directly into the folder containing `Gamble With Your Friends.exe`. Check that `winhttp.dll` is next to the EXE. No separate loader download is needed.
+3. Start the game, host a room and press **F8**.
+
+If you already have BepInEx 5, copy only `BepInEx/plugins/LuckyDial/LuckyDial.dll` from the plugin ZIP to that same relative path. Keep your configuration. If another loader uses `winhttp.dll` or `doorstop_config.ini`, do not overwrite those files.
 
 ## Controls
 

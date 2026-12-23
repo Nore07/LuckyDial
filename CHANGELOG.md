@@ -2,6 +2,9 @@
 
 ## 1.3.0
 
+- Added a Windows x64 ZIP with BepInEx 5.4.23.6 for first installs. The original plugin ZIP is unchanged.
+- 首次安装可下载内含 BepInEx 5.4.23.6 的 Windows x64 整合包。原插件包保持不变。
+
 - Added English and Simplified Chinese. F5 switches the panel language and saves the choice.
 - Added a ready-to-install plugin ZIP and bilingual instructions. Existing scope and machine preferences carry over.
 - 新增简体中文与英文切换。按 F5 切换面板语言并保存选择。

@@ -1,6 +1,6 @@
 # Lucky Dial · 幸运调节器
 
-[English](README.md) · **简体中文** · [下载 Windows x64 安装包](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) · [版本发布](https://github.com/Nore07/LuckyDial/releases)
+[English](README.md) · **简体中文** · [下载整合包 · Windows x64](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-Full-win-x64.zip) · [版本发布](https://github.com/Nore07/LuckyDial/releases)
 
 《梭哈吧朋友》（Gamble With Your Friends）的双语 BepInEx 模组。按 **F8** 打开面板，分别调节 9 种机台的补救概率。按 **F5** 切换中英文。默认仅作用于房主发起的游戏。
 
@@ -8,12 +8,16 @@
 
 ## 安装与更新
 
-1. 退出游戏，在 Steam 中浏览本地文件，找到包含 `Gamble With Your Friends.exe` 的游戏根目录。
-2. 如果没有 `BepInEx/core/BepInEx.dll`，先将 [BepInEx 5.4.23.6 Windows x64 版](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip) 解压至游戏根目录。
-3. 将 [LuckyDial-win-x64.zip](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) 解压到同一目录，合并文件夹。确认 `BepInEx/plugins/LuckyDial/LuckyDial.dll` 存在。更新时只需替换该 DLL。
-4. 启动游戏，按 F8 打开面板。只有自己创建房间时辅助才会生效。
+| 选择一个压缩包 | 适用情况 |
+| --- | --- |
+| **[整合包 · Windows x64](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-Full-win-x64.zip)** | 首次安装，内含 [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) 和幸运调节器。 |
+| [仅插件](https://github.com/Nore07/LuckyDial/releases/latest/download/LuckyDial-win-x64.zip) | 已有 BepInEx 5，或只想更新插件。 |
 
-发布包包含编译好的插件和双语说明。GitHub 自动生成的 Source code 压缩包供开发者使用。
+1. 退出游戏，在 Steam 中浏览本地文件，找到 `Gamble With Your Friends.exe`。
+2. 把**整合包内的全部内容**直接解压到游戏 EXE 所在目录。确认 `winhttp.dll` 和 EXE 同级，无需另装加载器。
+3. 启动游戏，创建房间，按 **F8** 打开面板。
+
+已有 BepInEx 5 时，从仅插件包中复制 `BepInEx/plugins/LuckyDial/LuckyDial.dll` 到游戏目录下的相同路径，保留原有配置。若其他加载器已占用 `winhttp.dll` 或 `doorstop_config.ini`，请勿覆盖。
 
 ## 从源码安装（可选）
 

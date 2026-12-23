@@ -8,15 +8,20 @@ $game = 'D:\SteamLibrary\steamapps\common\Gamble With Your Friends'
 .\test.ps1 -GameDir $game
 .\build.ps1 -GameDir $game -Install
 .\package.ps1 -GameDir $game
+.\packaging\bundle.ps1
 ```
 
-Only the first command after setting the path works without game files. Omit `-Install` to build without installing. Packaging runs the full tests and produces `artifacts/LuckyDial-win-x64.zip`.
+The logic tests run without game files. Omit `-Install` to build without installing. Packaging runs the full tests and produces `artifacts/LuckyDial-win-x64.zip`.
+
+The last command uses that ZIP to build `artifacts/LuckyDial-Full-win-x64.zip`. It downloads the official BepInEx archive, licenses and Doorstop source, checks pinned SHA-256 hashes and verifies the extracted bundle. It requires network access and works independently of the game installation.
 
 Branch from `main`. Keep configuration keys stable, update both languages and add regression tests. Describe the tested versions, machine, hosting scope and any unverified behavior in your pull request. Do not upload game binaries, saves, credentials or unredacted logs.
 
 ## 中文开发说明
 
-在 Windows x64 使用 PowerShell 5.1 或 7 以及 .NET Framework 4.x 编译器。以上命令依次执行独立测试、完整测试、构建安装和发布打包。除独立测试外，都需要本机游戏和 BepInEx 5。省略 `-Install` 则只编译。打包输出位于 `artifacts/LuckyDial-win-x64.zip`。
+在 Windows x64 使用 PowerShell 5.1 或 7 以及 .NET Framework 4.x 编译器。完整测试、编译和插件打包需要本机游戏和 BepInEx 5。省略 `-Install` 则只编译。`package.ps1` 生成 `artifacts/LuckyDial-win-x64.zip`。
+
+最后一条命令以插件包为输入，联网下载官方加载器、许可和 Doorstop 源码，校验 SHA-256 并验证解压结果，生成 `artifacts/LuckyDial-Full-win-x64.zip`。此步无需本机游戏。
 
 ## 复现问题
 
