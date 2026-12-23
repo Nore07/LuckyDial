@@ -11,6 +11,18 @@ internal static class LogicTests
 
     public static void Main()
     {
+        Check(PanelText.UseChinese("Auto", "zh-CN"));
+        Check(PanelText.UseChinese("Auto", "zh-Hant"));
+        Check(!PanelText.UseChinese("Auto", "en-GB"));
+        Check(!PanelText.UseChinese("Auto", "de-DE"));
+        Check(!PanelText.UseChinese("English", "zh-CN"));
+        Check(PanelText.UseChinese("Chinese", "en-US"));
+        Check(!PanelText.UseChinese("Auto", null));
+        foreach (var rows in new[] {PanelText.ChineseNotes, PanelText.ChineseNames, PanelText.EnglishNotes, PanelText.EnglishNames}) {
+            Check(rows.Length == 9);
+            foreach(var row in rows) Check(!string.IsNullOrWhiteSpace(row));
+        }
+        Console.WriteLine("Chinese and English panel, locale detection and overrides OK.");
         var rng = new Random(108);
         Check(Odds.CanApply(true,true,true,true,true,true,false));
         Check(!Odds.CanApply(true,true,true,true,true,false,false));

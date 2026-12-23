@@ -18,12 +18,12 @@ $refs = foreach ($name in @('mscorlib','System','System.Core','netstandard','Sys
     "/reference:$managed\$name.dll"
 }
 $refs += @("/reference:$core\0Harmony.dll","/reference:$core\BepInEx.dll")
-& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /codepage:65001 $refs "/out:$plugin" "$PSScriptRoot\src\Odds.cs" "$PSScriptRoot\src\Plugin.cs"
+& $compiler /nologo /noconfig /nostdlib+ /target:library /optimize+ /codepage:65001 $refs "/out:$plugin" "$PSScriptRoot\src\Odds.cs" "$PSScriptRoot\src\PanelText.cs" "$PSScriptRoot\src\Plugin.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed' }
 Write-Host "Built $plugin"
 if ($Test -or $Install) {
     $runner = Join-Path $out 'Tests.exe'
-    & $compiler /nologo /optimize+ /codepage:65001 /main:IntegrationTests "/r:$core\0Harmony.dll" "/r:$core\MonoMod.Utils.dll" "/r:$core\Mono.Cecil.dll" "/out:$runner" "$PSScriptRoot\tests\IntegrationTests.cs" "$PSScriptRoot\tests\LogicTests.cs" "$PSScriptRoot\src\Odds.cs"
+    & $compiler /nologo /optimize+ /codepage:65001 /main:IntegrationTests "/r:$core\0Harmony.dll" "/r:$core\MonoMod.Utils.dll" "/r:$core\Mono.Cecil.dll" "/out:$runner" "$PSScriptRoot\tests\IntegrationTests.cs" "$PSScriptRoot\tests\LogicTests.cs" "$PSScriptRoot\src\Odds.cs" "$PSScriptRoot\src\PanelText.cs"
     if ($LASTEXITCODE -ne 0) { throw 'Test build failed' }
     & $runner $core $managed $out
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }

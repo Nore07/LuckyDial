@@ -10,32 +10,27 @@ using UnityEngine.InputSystem;
 
 namespace LuckyDial
 {
-    [BepInPlugin(Id, "Lucky Dial", "1.2.0")]
+    [BepInPlugin(Id, "Lucky Dial", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
         const string Id = "local.gwyf.luckydial";
+        const string Version = "1.3.0";
         static readonly System.Random rng = new System.Random();
         const int Mines = 5, Tower = 6, Road = 7, Fortune = 8;
-        static readonly string[] names = { "老虎机", "猜大小", "火箭", "彩色转盘", "轮盘赌",
-            "扫雷", "龙塔", "过马路", "幸运大转盘" };
+        static ConfigEntry<string> language;
+        static bool chinese;
+        static string L(string en, string zh) { return chinese ? zh : en; }
+        static string[] Names { get { return chinese ? PanelText.ChineseNames : PanelText.EnglishNames; } }
+        static string[] Notes { get { return chinese ? PanelText.ChineseNotes : PanelText.EnglishNotes; } }
         static readonly string[] keys = { "Slots", "HiLo", "Crash", "MoneyWheel", "Roulette",
             "Minesweeper", "DragonTower", "CrossyRoad", "WheelOfFortune" };
-        static readonly string[] notes = {
-            "没连线时，尝试补成一条能盈利的线。",
-            "猜错时，将点数移到你押的一侧。",
-            "低于 2.05 倍时，尝试延至 2.05～3 倍。",
-            "没押中时，尝试转到所选颜色。",
-            "未盈利时，尝试转到能盈利的号码。",
-            "踩雷时，尝试把雷移至未翻开的安全格。",
-            "点中龙蛋时，尝试移到同层其他格。",
-            "每一步单独判定，尝试避免本步失败。",
-            "未盈利时，尝试转到盈利格。保留重转。"
-        };
         static readonly ConfigEntry<int>[] chances = new ConfigEntry<int>[keys.Length];
         static readonly bool[] ready = new bool[keys.Length];
         static readonly int[] hits = new int[keys.Length];
         static ConfigEntry<bool> master, wholeRoom;
-        static string Scope { get { return wholeRoom.Value ? "全房间" : "仅房主"; } }
+        static string Scope { get { return wholeRoom.Value ? L("Whole room","全房间") : L("Host only","仅房主"); } }
+        static string Title { get { return L("Lucky Dial","幸运调节器"); } }
+        static string Status { get { return master.Value ? Scope : L("Off","已关闭"); } }
         static Plugin instance;
         Harmony harmony;
         bool show;
@@ -48,11 +43,18 @@ namespace LuckyDial
         void Awake()
         {
             instance = this;
-            master = Config.Bind("General", "Active", true, "Enable assistance as the host.");
-            wholeRoom = Config.Bind("General", "WholeRoom", false, "Include other players when hosting.");
+            language = Config.Bind("General", "Language", "Auto", new ConfigDescription(
+                "F5 switches languages while the panel is open. 面板打开时按 F5 切换语言。",
+                new AcceptableValueList<string>("Auto", "English", "Chinese")));
+            var system = Application.systemLanguage;
+            bool zh = system == SystemLanguage.Chinese || system == SystemLanguage.ChineseSimplified ||
+                      system == SystemLanguage.ChineseTraditional;
+            chinese = PanelText.UseChinese(language.Value, zh ? "zh" : System.Globalization.CultureInfo.CurrentUICulture.Name);
+            master = Config.Bind("General", "Active", true, "Enable assistance as the host. 作为房主时启用辅助。");
+            wholeRoom = Config.Bind("General", "WholeRoom", false, "Include other players when hosting. 同时对房间内其他玩家生效。");
             for (int i = 0; i < keys.Length; i++)
                 chances[i] = Config.Bind("Chance", keys[i], i < Mines ? 20 : 10, new ConfigDescription(
-                    "Chance of assistance in percent", new AcceptableValueRange<int>(0,100)));
+                    "Assist chance in percent. 补救概率（百分比）。", new AcceptableValueRange<int>(0,100)));
             harmony = new Harmony(Id);
             ready[0] = Hook(typeof(Slots), "StartGame", "OnSlots") &&
                 Hook(typeof(SlotReel), "ServerStartScrolling", "OnReel");
@@ -64,8 +66,8 @@ namespace LuckyDial
             ready[Tower] = Hook(typeof(DragonTower), "OnPressButton", "OnTower");
             ready[Road] = Hook(typeof(CrossyRoad), "StepRoutine", "OnStep");
             ready[Fortune] = ready[3] && AccessTools.Method(typeof(WheelOfFortune), "HandleWheelStopped") != null;
-            Logger.LogInfo("Lucky Dial 1.2 loaded. F8 opens the panel.");
-            Notice("F8  幸运调节器    /    " + (master.Value ? Scope : "已关闭"));
+            Logger.LogInfo("Lucky Dial " + Version + " loaded. F8 opens the panel.");
+            Notice("F8  " + Title + "    /    " + Status);
         }
         bool Hook(Type type, string method, string prefix)
         {
@@ -92,7 +94,7 @@ namespace LuckyDial
         {
             ready[id] = false;
             instance.Logger.LogError(keys[id] + ": " + e);
-            instance.Notice(names[id] + " 暂不可用");
+            instance.Notice(Names[id] + L(" unavailable"," 暂不可用"));
         }
         static void OnMine(Minesweeper __instance, MinesweeperTile __0, List<MinesweeperTile> ___tiles,
             HashSet<int> ____mineIndexes, HashSet<int> ____revealedTiles, bool ____hasEnded)
@@ -388,9 +390,14 @@ namespace LuckyDial
             if (k.f7Key.wasPressedThisFrame)
             {
                 master.Value = !master.Value;
-                Notice(master.Value ? "幸运调节器   /   " + Scope : "幸运调节器   /   已关闭");
+                Notice(Title + "   /   " + Status);
             }
             if (!show) return;
+            if (k.f5Key.wasPressedThisFrame)
+            {
+                chinese = !chinese;
+                language.Value = chinese ? "Chinese" : "English";
+            }
             if (k.f6Key.wasPressedThisFrame) wholeRoom.Value = !wholeRoom.Value;
             if (k.upArrowKey.wasPressedThisFrame) selected = (selected + keys.Length - 1) % keys.Length;
             if (k.downArrowKey.wasPressedThisFrame) selected = (selected + 1) % keys.Length;
@@ -410,15 +417,15 @@ namespace LuckyDial
             GUI.color = Color.white;
             label.normal.textColor = c;
             label.fontSize = size;
-            GUI.Label(new Rect(x,y,440,32),s,label);
+            GUI.Label(new Rect(x,y,500-x,32),s,label);
         }
         void OnGUI()
         {
             if ((!show && Time.realtimeSinceStartup >= until) || Event.current.type != EventType.Repaint) return;
             if (label == null || !font)
             {
-                font = Font.CreateDynamicFontFromOSFont(new string[] {"Microsoft YaHei","SimHei","Arial"}, 20);
-                label = new GUIStyle { font = font, alignment = TextAnchor.MiddleLeft };
+                font = Font.CreateDynamicFontFromOSFont(new string[] {"Microsoft YaHei","SimHei","Segoe UI","Arial"}, 20);
+                label = new GUIStyle { font = font, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
             }
             var matrix = GUI.matrix;
             var color = GUI.color;
@@ -426,33 +433,35 @@ namespace LuckyDial
             try
             {
                 GUI.depth = -10001;
-                float scale = Mathf.Min(Screen.height / 660f, Screen.width / 464f, Mathf.Clamp(Screen.height / 1000f,0.78f,2.3f));
+                float scale = Mathf.Min(Screen.height / 660f, Screen.width / 544f, Mathf.Clamp(Screen.height / 1000f,0.78f,2.3f));
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale,scale,1));
                 float footer = 125 + keys.Length*40;
-                Bar(24,24,408,show ? footer+115 : 52,bg);
-                Bar(24,24,408,3,mint);
+                Bar(24,24,496,show ? footer+115 : 52,bg);
+                Bar(24,24,496,3,mint);
                 if (!show) { Text(44,34,toast,17,mint); return; }
                 bool active = master.Value && Hosting();
-                Text(44,40,"幸运调节器",23,Color.white);
-                Text(277,41,!master.Value ? "已关闭" : active ? Scope + " · 生效中" : "等待成为房主",16,active ? mint : dim);
-                Text(44,79,"机台",15,dim);
-                Text(157,79,"已补救 " + hits[selected] + " 次",15,dim);
-                Text(333,79,"补救概率",15,dim);
+                Text(44,40,Title,23,Color.white);
+                Text(300,41,!master.Value ? Status : active ? Scope + L(" · Active"," · 生效中") : L("Waiting to host","等待成为房主"),16,active ? mint : dim);
+                Text(44,79,L("Machine","机台"),15,dim);
+                Text(214,79,chinese ? "已补救 " + hits[selected] + " 次" : "Assists: " + hits[selected],15,dim);
+                Text(404,79,L("Assist %","补救概率"),15,dim);
                 for (int i=0; i<keys.Length; ++i)
                 {
                     float y = 119 + i*40;
                     bool focus = i == selected;
-                    if (focus) { Bar(36,y-2,384,36,new Color32(33,61,68,255)); Bar(36,y-2,3,36,mint); }
-                    Text(51,y,names[i],17,focus ? mint : Color.white);
-                    Bar(157,y+14,166,5,new Color32(58,75,92,255));
+                    if (focus) { Bar(36,y-2,472,36,new Color32(33,61,68,255)); Bar(36,y-2,3,36,mint); }
+                    Text(51,y,Names[i],17,focus ? mint : Color.white);
+                    Bar(214,y+14,166,5,new Color32(58,75,92,255));
                     int value = chances[i].Value;
-                    if (value>0 && ready[i]) Bar(157,y+14,1.66f * value,5,active ? mint : dim);
-                    Text(343,y,ready[i] ? value + "%" : "不可用",16,focus ? mint : dim);
+                    if (value>0 && ready[i]) Bar(214,y+14,1.66f * value,5,active ? mint : dim);
+                    Text(405,y,ready[i] ? value + "%" : L("N/A","不可用"),16,focus ? mint : dim);
                 }
-                Text(45,footer,notes[selected],16,mint);
-                Text(45,footer+37,"↑ ↓  选择机台      ← →  调整 5%",16,Color.white);
-                Text(45,footer+65,"F6  切换范围         当前：" + Scope,16,wholeRoom.Value ? (Color)new Color32(255,200,111,255) : mint);
-                Text(45,footer+95,"F7  总开关           F8  收起面板",16,dim);
+                Text(45,footer,Notes[selected],15,mint);
+                Text(45,footer+37,L("↑ ↓  Select machine      ← →  Adjust by 5%","↑ ↓  选择机台      ← →  调整 5%"),16,Color.white);
+                Text(45,footer+65,L("F6  Scope: ","F6  切换范围    ") + Scope,16,wholeRoom.Value ? (Color)new Color32(255,200,111,255) : mint);
+                Text(301,footer+65,L("F5  Language: EN","F5  语言：中文 / EN"),16,dim);
+                Text(45,footer+95,L("F7  Toggle assistance","F7  总开关"),16,dim);
+                Text(301,footer+95,L("F8  Hide panel","F8  收起面板"),16,dim);
             }
             finally { GUI.matrix = matrix; GUI.color = color; GUI.depth = depth; }
         }

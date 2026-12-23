@@ -3,6 +3,9 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/README.zh-CN.md
+!/package.ps1
+!/packaging/
 !/CHANGELOG.md
 !/CONTRIBUTING.md
 !/.editorconfig

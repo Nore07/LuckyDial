@@ -1,9 +1,10 @@
-## 改动与原因
+## Changes and motivation / 改动与原因
 
-## 验证
+## Verification / 验证
 
-- [ ] 通过 ` .\test.ps1 -LogicOnly `
-- [ ] 通过本机游戏程序集测试，或已说明无法运行的原因
-- [ ] 已说明是否影响旧配置、房主范围或多人同步
+- [ ] Logic tests passed / 通过 `.\test.ps1 -LogicOnly`
+- [ ] Game bindings tested or limitations explained / 通过游戏接口测试或已说明限制
+- [ ] English and Chinese checked / 已检查中英文
+- [ ] Config and multiplayer impact documented / 已说明配置和多人同步影响
 
-## 尚未验证的情况
+## Remaining checks / 尚未验证的情况

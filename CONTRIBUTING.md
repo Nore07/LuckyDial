@@ -1,4 +1,22 @@
-# 参与开发
+# Contributing · 参与开发
+
+Use Windows x64, PowerShell 5.1 or 7, and the .NET Framework 4.x compiler. The full build requires a local Steam copy of the game with BepInEx 5 installed. Set `GWYF_GAME_DIR` or pass `-GameDir` explicitly. The default is the parent of this repository.
+
+```powershell
+$game = 'D:\SteamLibrary\steamapps\common\Gamble With Your Friends'
+.\test.ps1 -LogicOnly
+.\test.ps1 -GameDir $game
+.\build.ps1 -GameDir $game -Install
+.\package.ps1 -GameDir $game
+```
+
+Only the first command after setting the path works without game files. Omit `-Install` to build without installing. Packaging runs the full tests and produces `artifacts/LuckyDial-win-x64.zip`.
+
+Branch from `main`. Keep configuration keys stable, update both languages and add regression tests. Describe the tested versions, machine, hosting scope and any unverified behavior in your pull request. Do not upload game binaries, saves, credentials or unredacted logs.
+
+## 中文开发说明
+
+在 Windows x64 使用 PowerShell 5.1 或 7 以及 .NET Framework 4.x 编译器。以上命令依次执行独立测试、完整测试、构建安装和发布打包。除独立测试外，都需要本机游戏和 BepInEx 5。省略 `-Install` 则只编译。打包输出位于 `artifacts/LuckyDial-win-x64.zip`。
 
 ## 复现问题
 
@@ -17,4 +35,4 @@
 .\test.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Gamble With Your Friends'
 ```
 
-安装、配置和回退方法见 [README](README.md)。
+更新面板时请同步维护两种语言。安装、配置和回退方法见 [中文说明](README.zh-CN.md)。

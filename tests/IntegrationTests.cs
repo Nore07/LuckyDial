@@ -38,8 +38,19 @@ internal static class IntegrationTests
         var plugin = Assembly.Load("LuckyDial").GetType("LuckyDial.Plugin",true);
         string[] keys = (string[])plugin.GetField("keys",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
         Check(string.Join(",", keys)=="Slots,HiLo,Crash,MoneyWheel,Roulette,Minesweeper,DragonTower,CrossyRoad,WheelOfFortune");
-        foreach (var name in new[]{"names","notes","ready","hits","chances"})
+        foreach (var name in new[]{"ready","hits","chances"})
             Check(((Array)plugin.GetField(name,BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)).Length==9);
+        var flag = plugin.GetField("chinese", BindingFlags.NonPublic | BindingFlags.Static);
+        foreach (bool chinese in new[]{false,true}) {
+            flag.SetValue(null,chinese);
+            foreach(var prop in new[]{"Names","Notes"}) {
+                var rows = (string[])plugin.GetProperty(prop,BindingFlags.NonPublic|BindingFlags.Static).GetValue(null,null);
+                Check(rows.Length == keys.Length);
+                foreach(var row in rows) Check(!string.IsNullOrWhiteSpace(row));
+            }
+            var title = plugin.GetProperty("Title", BindingFlags.NonPublic|BindingFlags.Static).GetValue(null,null);
+            Check((string)title == (chinese ? "幸运调节器" : "Lucky Dial"));
+        }
         Console.WriteLine("Nine machine entries and game field bindings OK.");
     }
     static void TestPatch(string type, string target, string hook)
